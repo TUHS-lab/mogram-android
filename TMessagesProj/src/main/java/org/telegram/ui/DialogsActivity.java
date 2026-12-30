@@ -8866,7 +8866,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void updateFloatingButtonVisibility(boolean animated) {
-        final boolean isVisible = !(onlySelect && initialDialogsType != 10 || folderId != 0 || communityId != 0 || inPreviewMode || (searching && !onlySelect) || floatingButtonHidden);
+        final boolean isVisible = !(onlySelect && initialDialogsType != 10 || folderId != 0 || communityId != 0 || inPreviewMode || (searching && !onlySelect) || floatingButtonHidden
+                || org.telegram.messenger.mogram.MogramSettings.getBool("look.hide_fab", false)); // Mogram: look.hide_fab
 
         if (floatingButton3 != null) {
             floatingButton3.setButtonVisible(isVisible, animated);

@@ -300,6 +300,24 @@ public final class MogramSettingsRegistry {
             .boolVal(false)));
 
         // --- LOOK: Customization & Appearance ---
+        list.add(new Entry(new Builder("look.switch_classic", CAT_LOOK, "look_design", "MogSecLookDesign", "MogSwitchClassic")
+            .desc("MogSwitchClassicDesc")
+            .alt("🔘", 0xffff375f)
+            .boolVal(false)));
+        list.add(new Entry(new Builder("look.hide_fab", CAT_LOOK, "look_design", "MogSecLookDesign", "MogHideFab")
+            .desc("MogHideFabDesc")
+            .alt("✏️", 0xffff375f)
+            .boolVal(false)));
+        list.add(new Entry(new Builder("look.no_dividers", CAT_LOOK, "look_design", "MogSecLookDesign", "MogNoDividers")
+            .desc("MogNoDividersDesc")
+            .alt("➖", 0xffff375f)
+            .restart()
+            .boolVal(false)));
+        list.add(new Entry(new Builder("look.system_font", CAT_LOOK, "look_design", "MogSecLookDesign", "MogSystemFont")
+            .desc("MogSystemFontDesc")
+            .alt("🔤", 0xffff375f)
+            .restart()
+            .boolVal(false)));
         list.add(new Entry(new Builder("look.hide_stories", CAT_LOOK, "look_chat_list", "MogSecLookChatList", "MogHideStories")
             .desc("MogHideStoriesDesc")
             .alt("🙈", 0xffff375f)
@@ -309,6 +327,15 @@ public final class MogramSettingsRegistry {
             .example("12.4K -> 12 457")
             .alt("🔢", 0xffff375f)
             .boolVal(false)));
+        list.add(new Entry(new Builder("look.gradient.enabled", CAT_LOOK, "look_chat", "MogSecLookChat", "MogGradient")
+            .desc("MogGradientDesc")
+            .alt("🌈", 0xffff375f)
+            .boolVal(true)));
+        list.add(new Entry(new Builder("look.gradient.preset", CAT_LOOK, "look_chat", "MogSecLookChat", "MogGradientPreset")
+            .desc("MogGradientPresetDesc")
+            .alt("🎨", 0xffff375f)
+            .choiceVal(0, "MogGradientGraphite", "MogGradientAurora", "MogGradientSunset", "MogGradientOcean", "MogGradientNeon", "MogGradientForest")
+            .dependsOn("look.gradient.enabled")));
         list.add(new Entry(new Builder("look.gray", CAT_LOOK, "look_chat", "MogSecLookChat", "MogramGrayTheme")
             .desc("MogramGrayThemeDesc")
             .alt("🎨", 0xff8e8e93)

@@ -12442,4 +12442,23 @@
     <string name="MogAntiLagCacheDesc">The oldest cached media is removed when lag starts.</string>
     <string name="MogAntiLagCacheMb">Cache limit (MB)</string>
     <string name="MogAntiLagCacheMbDesc">How much cache to keep.</string>
+    <string name="MogSecLookDesign">Design</string>
+    <string name="MogSwitchClassic">Classic switches</string>
+    <string name="MogSwitchClassicDesc">Thin Telegram switches instead of the Google style</string>
+    <string name="MogHideFab">Hide the new message button</string>
+    <string name="MogHideFabDesc">The round button above the chat list</string>
+    <string name="MogNoDividers">Hide dividers</string>
+    <string name="MogNoDividersDesc">Lists without thin lines between rows</string>
+    <string name="MogSystemFont">System font</string>
+    <string name="MogSystemFontDesc">Use the phone font instead of the app font</string>
+    <string name="MogGradient">Gradient chat background</string>
+    <string name="MogGradientDesc">A soft moving gradient instead of the wallpaper</string>
+    <string name="MogGradientPreset">Gradient colours</string>
+    <string name="MogGradientPresetDesc">Graphite keeps everything grey</string>
+    <string name="MogGradientGraphite">Graphite</string>
+    <string name="MogGradientAurora">Aurora</string>
+    <string name="MogGradientSunset">Sunset</string>
+    <string name="MogGradientOcean">Ocean</string>
+    <string name="MogGradientNeon">Neon</string>
+    <string name="MogGradientForest">Forest</string>
 </resources>

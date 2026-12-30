@@ -371,9 +371,29 @@ public class Switch extends View {
         invalidate();
     }
 
+    private final android.graphics.Paint classicPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+
+    private void drawClassic(Canvas canvas) {
+        float width = AndroidUtilities.dp(34), height = AndroidUtilities.dp(14), radius = AndroidUtilities.dp(10);
+        float x = (getMeasuredWidth() - width) / 2f, cy = getMeasuredHeight() / 2f;
+        int off = Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, resourcesProvider);
+        int on = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider);
+        int color = androidx.core.graphics.ColorUtils.blendARGB(off, on, progress);
+        classicPaint.setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(color, 0x80));
+        canvas.drawRoundRect(x, cy - height / 2f, x + width, cy + height / 2f, height / 2f, height / 2f, classicPaint);
+        classicPaint.setColor(androidx.core.graphics.ColorUtils.blendARGB(0xffd0d0d0, on, progress));
+        canvas.drawCircle(x + radius + (width - radius * 2) * progress, cy, radius, classicPaint);
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         if (getVisibility() != VISIBLE) {
+            return;
+        }
+
+        // Mogram: look.switch_classic, тонкий переключатель Telegram
+        if (org.telegram.messenger.mogram.MogramSettings.getBool("look.switch_classic", false)) {
+            drawClassic(canvas);
             return;
         }
 

@@ -261,11 +261,17 @@ public class AndroidUtilities {
 
     // Mogram: use the same text face for the chat list, messages and composer.
     public static Typeface mogRegular() {
+        if (ApplicationLoader.applicationContext != null && org.telegram.messenger.mogram.MogramSettings.getBool("look.system_font", false)) {
+            return Typeface.DEFAULT;
+        }
         Typeface face = getTypeface("fonts/AdwaitaSans-Regular.ttf");
         return face != null ? face : Typeface.DEFAULT;
     }
 
     public static Typeface bold() {
+        if (ApplicationLoader.applicationContext != null && org.telegram.messenger.mogram.MogramSettings.getBool("look.system_font", false)) {
+            return Typeface.DEFAULT_BOLD; // Mogram: look.system_font
+        }
         if (mediumTypeface == null) {
             if (SharedConfig.useSystemBoldFont && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 mediumTypeface = Typeface.create(null, 500, false);

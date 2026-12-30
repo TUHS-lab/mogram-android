@@ -7737,7 +7737,7 @@ public class Theme {
         if (dividerPaint == null) {
             return;
         }
-        dividerPaint.setColor(getColor(key_divider));
+        dividerPaint.setColor(org.telegram.messenger.mogram.MogramSettings.getBool("look.no_dividers", false) ? 0 : getColor(key_divider)); // Mogram: look.no_dividers
         linkSelectionPaint.setColor(getColor(key_windowBackgroundWhiteLinkSelection));
 
         for (int a = 0; a < avatarDrawables.length; a++) {
@@ -9022,7 +9022,15 @@ public class Theme {
         if (custom != null) {
             return custom;
         }
-        return mogramGray(getThemeColor(key, isDefault, ignoreAnimation));
+        final int color = getThemeColor(key, isDefault, ignoreAnimation);
+        if (org.telegram.messenger.ApplicationLoader.applicationContext != null
+                && org.telegram.messenger.mogram.MogramAppearance.grayTheme()) {
+            final Integer gray = org.telegram.messenger.mogram.MogramAppearance.grayBubble(key, color);
+            if (gray != null) {
+                return gray;
+            }
+        }
+        return mogramGray(color);
     }
 
     private static int getThemeColor(int key, boolean[] isDefault, boolean ignoreAnimation) {
@@ -9873,6 +9881,10 @@ public class Theme {
     }
 
     public static Drawable getCachedWallpaperNonBlocking() {
+        final Drawable mogramGradient = org.telegram.messenger.mogram.MogramAppearance.gradientWallpaper();
+        if (mogramGradient != null) {
+            return mogramGradient;
+        }
         if (themedWallpaper != null) {
             return themedWallpaper;
         } else {

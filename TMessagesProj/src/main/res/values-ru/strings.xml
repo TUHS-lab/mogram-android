@@ -1074,4 +1074,23 @@
     <string name="MogAntiLagCacheDesc">Самые старые файлы кэша удаляются, когда начинаются подвисания.</string>
     <string name="MogAntiLagCacheMb">Предел кэша (МБ)</string>
     <string name="MogAntiLagCacheMbDesc">Сколько кэша оставить.</string>
+    <string name="MogSecLookDesign">Дизайн</string>
+    <string name="MogSwitchClassic">Классические переключатели</string>
+    <string name="MogSwitchClassicDesc">Тонкие переключатели Telegram вместо стиля Google</string>
+    <string name="MogHideFab">Скрыть кнопку нового сообщения</string>
+    <string name="MogHideFabDesc">Круглая кнопка поверх списка чатов</string>
+    <string name="MogNoDividers">Скрыть разделители</string>
+    <string name="MogNoDividersDesc">Списки без тонких линий между строками</string>
+    <string name="MogSystemFont">Системный шрифт</string>
+    <string name="MogSystemFontDesc">Шрифт телефона вместо шрифта приложения</string>
+    <string name="MogGradient">Градиентный фон чата</string>
+    <string name="MogGradientDesc">Мягкий перетекающий градиент вместо обоев</string>
+    <string name="MogGradientPreset">Цвета градиента</string>
+    <string name="MogGradientPresetDesc">Графит оставляет всё серым</string>
+    <string name="MogGradientGraphite">Графит</string>
+    <string name="MogGradientAurora">Аврора</string>
+    <string name="MogGradientSunset">Закат</string>
+    <string name="MogGradientOcean">Океан</string>
+    <string name="MogGradientNeon">Неон</string>
+    <string name="MogGradientForest">Лес</string>
 </resources>
