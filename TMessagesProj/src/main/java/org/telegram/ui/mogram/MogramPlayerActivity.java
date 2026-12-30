@@ -1071,15 +1071,16 @@ public class MogramPlayerActivity extends BaseFragment implements NotificationCe
     }
 
     private void updateLyricsPosition(long positionMs) {
-        int next = LrcParser.findActiveLineIndex(currentLyrics.lines, positionMs);
+        // строка переключается чуть заранее: вывод звука и отрисовка дают отставание
+        int next = LrcParser.findActiveLineIndex(currentLyrics.lines, positionMs + 300);
         if (next != activeLyricIndex) {
             activeLyricIndex = next;
             highlightActiveLyric();
         }
         if (next >= 0 && next < lyricViews.size()) {
             LrcParser.Line line = currentLyrics.lines.get(next);
-            long end = next + 1 < currentLyrics.lines.size() ? currentLyrics.lines.get(next + 1).timeMs : line.timeMs + 4000;
-            lyricViews.get(next).setFill(LrcParser.filledCharacters(line, positionMs, end));
+            // поющаяся строка горит целиком, без подсветки по словам
+            lyricViews.get(next).setFill(line.text.length());
         }
     }
 
