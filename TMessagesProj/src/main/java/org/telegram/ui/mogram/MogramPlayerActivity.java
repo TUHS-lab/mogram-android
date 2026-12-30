@@ -995,8 +995,17 @@ public class MogramPlayerActivity extends BaseFragment implements NotificationCe
         }
     }
 
+    // Mogram: нижняя системная полоса того же цвета, что и плеер
+    @Override
+    public int getNavigationBarColor() {
+        return backdrop;
+    }
+
     private void paintBackdrop(int color) {
         backdrop = color;
+        if (parentLayout != null) {
+            parentLayout.getView().invalidate();
+        }
         rootLayout.setBackgroundColor(color);
         actionBar.setBackgroundColor(color);
     }
