@@ -190,14 +190,20 @@ public final class LrcParser {
         return low - 1;
     }
 
+    private static final long WORD_LEAD_MS = 300;
+
     public static float filledCharacters(Line line, long positionMs, long nextLineMs) {
         if (line.words.isEmpty()) {
             return line.text.length() * progress(positionMs, line.timeMs, nextLineMs);
         }
         float filled = 0;
+        // подсветка идёт чуть впереди: вывод звука и отрисовка дают заметное отставание
+        positionMs += WORD_LEAD_MS;
         for (Word word : line.words) {
             if (positionMs < word.startMs) break;
             long end = word.endMs < 0 ? Math.max(nextLineMs, word.startMs + 120) : word.endMs;
+            // слово загорается сразу, а не тянется всю свою длительность
+            end = Math.min(end, word.startMs + 160);
             filled = word.from + (word.to - word.from) * progress(positionMs, word.startMs, end);
         }
         return filled;
