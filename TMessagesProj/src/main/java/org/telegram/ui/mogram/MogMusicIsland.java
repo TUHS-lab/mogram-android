@@ -49,6 +49,7 @@ final class MogMusicIsland {
     private final Runnable tick = this::refresh;
     private MessageObject track, dragTrack;
     private Bitmap art;
+    private SeekBar volumeBar;
     private Boolean playing;
     private long duration, shownPosition = -1, shownLength = -1;
     private boolean closed, dragging;
@@ -189,7 +190,8 @@ final class MogMusicIsland {
             volume.setMax(audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
             volume.setProgress(audio.getStreamVolume(AudioManager.STREAM_MUSIC));
             volume.setContentDescription(MogUi.str(c, "MogMusicVolume"));
-            volume.setProgressTintList(ColorStateList.valueOf(0xffd0d0d0));
+            volumeBar = volume;
+            volume.setProgressTintList(ColorStateList.valueOf(anchor.accent()));
             volume.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                 @Override public void onProgressChanged(SeekBar bar, int value, boolean user) {
                     if (user) audio.setStreamVolume(AudioManager.STREAM_MUSIC, value, 0);
@@ -337,6 +339,7 @@ final class MogMusicIsland {
             cover.setScaleType(ImageView.ScaleType.CENTER_CROP);
             cover.setImageBitmap(bitmap);
         }
+        if (volumeBar != null) volumeBar.setProgressTintList(ColorStateList.valueOf(anchor.accent()));
         boolean active = !media.isMessagePaused();
         if (playing == null || playing != active) {
             glyph.setPause(active, playing != null);

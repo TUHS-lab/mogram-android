@@ -57,6 +57,40 @@ public final class MogSongMeter extends View {
         setAccent(androidx.core.graphics.ColorUtils.blendARGB(palette[0], 0xffffffff, .44f));
     }
 
+    int accent() {
+        return accent;
+    }
+
+    // Та же обложка Telegram (превью файла или артворк), что и в штатном плеере.
+    private final org.telegram.messenger.ImageReceiver loader = new org.telegram.messenger.ImageReceiver(this);
+
+    private void loadTelegramCover(org.telegram.messenger.MessageObject song, String key) {
+        org.telegram.tgnet.TLRPC.Document document = song.getDocument();
+        org.telegram.tgnet.TLRPC.PhotoSize thumb = document == null ? null
+                : org.telegram.messenger.FileLoader.getClosestPhotoSizeWithSize(document.thumbs, 360);
+        if (!(thumb instanceof org.telegram.tgnet.TLRPC.TL_photoSize)
+                && !(thumb instanceof org.telegram.tgnet.TLRPC.TL_photoSizeProgressive)) {
+            thumb = null;
+        }
+        org.telegram.messenger.ImageLocation file = thumb == null ? null
+                : org.telegram.messenger.ImageLocation.getForDocument(thumb, document);
+        String url = song.getArtworkUrl(false);
+        loader.setDelegate((receiver, set, isThumb, memCache) -> {
+            Bitmap bitmap = receiver.getBitmap();
+            if (!set || bitmap == null || !key.equals(coverKey)) return;
+            foundCover = bitmap;
+            setArtwork(bitmap, null);
+            if (island != null) island.refresh();
+        });
+        if (!android.text.TextUtils.isEmpty(url)) {
+            loader.setImage(org.telegram.messenger.ImageLocation.getForPath(url), null, file, null, null, 0, null, song, 1);
+        } else if (file != null) {
+            loader.setImage(null, null, file, null, null, 0, null, song, 1);
+        } else {
+            loader.clearImage();
+        }
+    }
+
     Bitmap artwork() {
         return artwork;
     }
@@ -73,8 +107,9 @@ public final class MogSongMeter extends View {
         if (!key.equals(coverKey)) {
             coverKey = key;
             foundCover = null;
+            loadTelegramCover(song, key);
             MotionCoverController.resolveCover("", song.getMusicTitle(), song.getMusicAuthor(), (bmp, top, bottom) -> {
-                if (!key.equals(coverKey)) return;
+                if (!key.equals(coverKey) || foundCover != null || bmp == null) return;
                 foundCover = bmp;
                 setArtwork(bmp, null);
                 if (island != null) island.refresh();
@@ -84,7 +119,6 @@ public final class MogSongMeter extends View {
     }
 
     void setAccent(int color) {
-        if (org.telegram.messenger.mogram.MogramAppearance.grayTheme()) color = NEUTRAL;
         if (accent == color) return;
         accent = color;
         updateInk(getWidth());
@@ -125,12 +159,14 @@ public final class MogSongMeter extends View {
 
     @Override protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        loader.onAttachedToWindow();
         sync();
     }
 
     @Override protected void onDetachedFromWindow() {
         closeIsland();
         stop();
+        loader.onDetachedFromWindow();
         super.onDetachedFromWindow();
     }
 
