@@ -28,7 +28,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.Executors;
 
 /**
- * Checks GitHub releases for ecronxy/mogram-android and installs APK via FileProvider.
+ * Checks GitHub releases for TUHS-lab/mogram-android and installs APK via FileProvider.
  */
 public final class MogramUpdater {
     private static final String RELEASES_API = "https://api.github.com/repos/TUHS-lab/mogram-android/releases/latest";

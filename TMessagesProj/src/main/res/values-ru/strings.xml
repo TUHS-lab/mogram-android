@@ -971,7 +971,7 @@
     <string name="MogCatalogUnsupported">Только на ПК · Пересылки, массовая правка, аватарки в упоминаниях, центр уведомлений, поиск по ID, время в имени</string>
     <string name="MogCatalogError">Ошибка загрузки или версия плагина изменилась. Установка отменена.</string>
     <string name="MogCatalogLoading">Проверяем плагин…</string>
-    <string name="MogCatalogDetail">Автор ecronx. Команды меняют только черновик. Проверьте код перед установкой.</string>
+    <string name="MogCatalogDetail">Автор tuhss. Команды меняют только черновик. Проверьте код перед установкой.</string>
     <string name="MogCatalog0">Быстрые фразы</string>
     <string name="MogCatalog1">Жребий</string>
     <string name="MogCatalog2">Текстовые команды</string>

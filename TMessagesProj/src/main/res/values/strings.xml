@@ -12339,7 +12339,7 @@
     <string name="MogCatalogUnsupported">Desktop only · Forwards, Mass edit, Mention avatars, Notification center, Search by ID, Time in name</string>
     <string name="MogCatalogError">Download failed or the plugin version changed. Nothing was installed.</string>
     <string name="MogCatalogLoading">Checking plugin…</string>
-    <string name="MogCatalogDetail">By ecronx. Commands only change drafts. Review the code before installing.</string>
+    <string name="MogCatalogDetail">By tuhss. Commands only change drafts. Review the code before installing.</string>
     <string name="MogCatalog0">Quick phrases</string>
     <string name="MogCatalog1">Random picker</string>
     <string name="MogCatalog2">Text tools</string>
