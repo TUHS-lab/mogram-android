@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="MogramUpdateTitle">Обновление Mogram</string>
+    <string name="MogramUpdateMessage">Доступна версия %1$s. Скачать APK для этого устройства с GitHub?</string>
+    <string name="MogramUpdateDownload">Скачать APK</string>
+    <string name="MogramUpdateLater">Позже</string>
+</resources>

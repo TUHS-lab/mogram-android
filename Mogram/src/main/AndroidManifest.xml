@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application
+        android:name="app.mogram.MogramApplication"
+        android:label="@string/AppName"
+        android:icon="@mipmap/mogram_icon"
+        android:roundIcon="@mipmap/mogram_icon_round"
+        android:backupAgent="org.telegram.messenger.BackupAgent"
+        tools:replace="android:name,android:label,android:icon,android:roundIcon,android:backupAgent" />
+</manifest>

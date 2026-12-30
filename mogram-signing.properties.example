@@ -1,0 +1,4 @@
+storeFile=/absolute/path/to/mogram-release.jks
+storePassword=
+keyAlias=mogram
+keyPassword=

@@ -1,0 +1,93 @@
+name: Android
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: APK variant
+        type: choice
+        default: release
+        options: [release, debug]
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: scripts/test-logic.sh
+      - name: Initialize Java and resource dependencies
+        run: git submodule update --init --depth 1 --jobs 4 TMessagesProj/lib/jlatexmath TMessagesProj_Modules/media
+      - uses: gradle/actions/setup-gradle@v4
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"'
+      - name: Compile Android code without packaging
+        run: ./gradlew :Mogram:compileDebugJavaWithJavac --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx5g
+  apk:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.variant == 'release' && '[{"label":"arm64-v8a-android7plus","abi":"arm64-v8a","legacy":"false"},{"label":"universal-android7plus","abi":"universal","legacy":"false"},{"label":"universal-android6plus","abi":"universal","legacy":"true"}]' || '[{"label":"arm64-v8a-android7plus","abi":"arm64-v8a","legacy":"false"}]') }}
+    env:
+      TELEGRAM_API_ID: ${{ secrets.MOGRAM_API_ID }}
+      TELEGRAM_API_HASH: ${{ secrets.MOGRAM_API_HASH }}
+      MOGRAM_KEYSTORE_BASE64: ${{ secrets.MOGRAM_KEYSTORE_BASE64 }}
+      MOGRAM_KEYSTORE_PASSWORD: ${{ secrets.MOGRAM_KEYSTORE_PASSWORD }}
+      APK_VARIANT: ${{ inputs.variant }}
+      APK_ABI: ${{ matrix.abi }}
+      APK_ANDROID6: ${{ matrix.legacy }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"'
+      - name: Configure release signing
+        if: inputs.variant == 'release'
+        run: |
+          python3 - <<'PY'
+          import base64, os
+          from pathlib import Path
+          encoded = os.environ.get('MOGRAM_KEYSTORE_BASE64', '').strip()
+          password = os.environ.get('MOGRAM_KEYSTORE_PASSWORD', '')
+          key = Path(os.environ['RUNNER_TEMP']) / 'mogram-release.jks'
+          if encoded and password:
+              key.write_bytes(base64.b64decode(encoded, validate=True))
+          else:
+              import secrets, subprocess
+              print('::warning::No keystore secret: temporary key, updates will not install over this build.')
+              password = secrets.token_hex(16)
+              subprocess.run(['keytool', '-genkeypair', '-keystore', str(key), '-alias', 'mogram',
+                  '-storepass', password, '-keypass', password, '-keyalg', 'RSA', '-keysize', '4096',
+                  '-validity', '10000', '-dname', 'CN=Mogram'], check=True)
+          key.chmod(0o600)
+          escaped = password.replace('\\', '\\\\').replace('\n', '\\n').replace('\r', '\\r')
+          config = Path('mogram-signing.properties')
+          config.write_text(f'storeFile={key}\nstorePassword={escaped}\nkeyAlias=mogram\nkeyPassword={escaped}\n')
+          config.chmod(0o600)
+          PY
+      - run: scripts/build-apk.sh "$APK_VARIANT" "-PmogramAbi=$APK_ABI" "-PmogramAndroid6=$APK_ANDROID6" --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx5g
+      - name: Verify the packaged strings
+        run: python3 scripts/check-apk-locales.py Mogram/build/outputs/apk/"$APK_VARIANT"/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mogram-${{ matrix.label }}-${{ inputs.variant }}
+          path: Mogram/build/outputs/apk/${{ inputs.variant }}/*.apk
+          if-no-files-found: error
+          retention-days: 14

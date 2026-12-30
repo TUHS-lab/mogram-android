@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="AppName">Mogram</string>
+    <string name="MogramUpdateTitle">Mogram update</string>
+    <string name="MogramUpdateMessage">Version %1$s is available. Download the APK for this device from GitHub?</string>
+    <string name="MogramUpdateDownload">Download APK</string>
+    <string name="MogramUpdateLater">Later</string>
+    <color name="mogram_icon_bg">#282828</color>
+</resources>

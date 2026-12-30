@@ -1,0 +1,447 @@
+package org.telegram.ui.Components.chat;
+
+import static org.telegram.messenger.AndroidUtilities.dp;
+
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Path;
+import android.graphics.Rect;
+import android.graphics.RectF;
+import android.os.Build;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.RoundedCorner;
+import android.view.View;
+import android.view.WindowInsets;
+import android.widget.FrameLayout;
+
+import androidx.annotation.NonNull;
+
+import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.blur3.BlurredBackgroundWithFadeDrawable;
+import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
+import org.telegram.ui.Components.inset.InAppKeyboardInsetView;
+import org.telegram.ui.Components.inset.WindowInsetsProvider;
+
+public class ChatInputViewsContainer extends FrameLayout {
+    public static final int INPUT_BUBBLE_RADIUS = 22;
+    public static final int INPUT_KEYBOARD_RADIUS = 29;
+
+    public static final int INPUT_BUBBLE_BOTTOM = 9;
+
+    private WindowInsetsProvider windowInsetsProvider;
+
+    private final View fadeView;
+    private final FrameLayout inputIslandBubbleContainer;
+    private final FrameLayout inAppKeyboardBubbleContainer;
+
+    public ChatInputViewsContainer(@NonNull Context context) {
+        super(context);
+
+        inputIslandBubbleContainer = new FrameLayout(context);
+        addView(inputIslandBubbleContainer,
+            LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
+
+        inAppKeyboardBubbleContainer = new FrameLayout(context) {
+            @Override
+            public void addView(View child, int width, int height) {
+                super.addView(child, width, height);
+                checkViewsPositions();
+            }
+        };
+        addView(inAppKeyboardBubbleContainer,
+            LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
+
+        fadeView = new View(context) {
+            @Override
+            protected void dispatchDraw(@NonNull Canvas canvas) {
+                if (backgroundWithFadeDrawable != null) {
+                    backgroundWithFadeDrawable.draw(canvas);
+                }
+                super.dispatchDraw(canvas);
+            }
+        };
+    }
+
+    public View getFadeView() {
+        return fadeView;
+    }
+
+    public void setWindowInsetsProvider(WindowInsetsProvider windowInsetsProvider) {
+        this.windowInsetsProvider = windowInsetsProvider;
+    }
+
+
+
+    public boolean drawInputBackground = true;
+    public BlurredBackgroundDrawable blurredBackgroundDrawable;
+    private BlurredBackgroundDrawable underKeyboardBackgroundDrawable;
+    public void setInputIslandBubbleDrawable(BlurredBackgroundDrawable drawable) {
+        blurredBackgroundDrawable = drawable;
+        blurredBackgroundDrawable.setPadding(dp(7));
+        blurredBackgroundDrawable.setRadius(dp(INPUT_BUBBLE_RADIUS));
+    }
+
+    public void setUnderKeyboardBackgroundDrawable(BlurredBackgroundDrawable drawable) {
+        underKeyboardBackgroundDrawable = drawable;
+        underKeyboardBackgroundDrawable.enableInAppKeyboardOptimization();
+        underKeyboardBackgroundDrawable.setRadius(dp(INPUT_KEYBOARD_RADIUS), dp(INPUT_KEYBOARD_RADIUS), 0, 0);
+        underKeyboardBackgroundDrawable.setThickness(dp(32));
+        underKeyboardBackgroundDrawable.setIntensity(0.4f);
+    }
+
+    public void updateColors() {
+        blurredBackgroundDrawable.updateColors();
+        underKeyboardBackgroundDrawable.updateColors();
+        if (composer != null) {
+            attachment.updateColors();
+            send.updateColors();
+            header.updateColors();
+        }
+        invalidate();
+    }
+
+
+    @NonNull
+    public FrameLayout getInputIslandBubbleContainer() {
+        return inputIslandBubbleContainer;
+    }
+
+    @NonNull
+    public FrameLayout getInAppKeyboardBubbleContainer() {
+        return inAppKeyboardBubbleContainer;
+    }
+
+    @Override
+    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        super.onLayout(changed, left, top, right, bottom);
+        checkViewsPositions();
+        checkInAppKeyboardChild();
+    }
+
+
+
+    private void checkInAppKeyboardViewHeight() {
+        LayoutParams lp = (LayoutParams) inAppKeyboardBubbleContainer.getLayoutParams();
+
+        final int oldHeight = lp.height;
+        final int newHeight = windowInsetsProvider.getInAppKeyboardRecommendedViewHeight();
+
+        if (oldHeight != newHeight) {
+            lp.height = newHeight;
+            requestLayout();
+        }
+    }
+
+    private final Path underKeyboardPath = new Path();
+
+    private int currentBlurredHeight;
+    private void checkBlurredHeight(boolean force) {
+        checkViewsPositions();
+
+        final int blurredHeight = inputBubbleHeightRound + dp(INPUT_BUBBLE_BOTTOM) + Math.round(maxBottomInset);
+        if (currentBlurredHeight != blurredHeight || force) {
+            currentBlurredHeight = blurredHeight;
+
+            final int r = dp(INPUT_KEYBOARD_RADIUS);
+            tmpRectF.set(0, getMeasuredHeight() - imeBottomInset, getMeasuredWidth(), getMeasuredHeight());
+            underKeyboardPath.rewind();
+            underKeyboardPath.addRoundRect(tmpRectF, new float[] {r, r, r, r, 0, 0, 0, 0}, Path.Direction.CW);
+            underKeyboardPath.close();
+            invalidate();
+        }
+    }
+
+    private float maxBottomInset;
+    private float imeBottomInset;
+    private boolean needDrawInAppKeyboard;
+
+    public void checkInsets() {
+        maxBottomInset = windowInsetsProvider.getAnimatedMaxBottomInset();
+        imeBottomInset = windowInsetsProvider.getAnimatedImeBottomInset();
+
+        needDrawInAppKeyboard = windowInsetsProvider.inAppViewIsVisible();
+
+        if ((inAppKeyboardBubbleContainer.getVisibility() == VISIBLE) != needDrawInAppKeyboard) {
+            inAppKeyboardBubbleContainer.setVisibility(needDrawInAppKeyboard ? VISIBLE : GONE);
+        }
+
+        checkInAppKeyboardViewHeight();
+        checkBlurredHeight(false);
+        checkInAppKeyboardChild();
+
+        if (underKeyboardBackgroundDrawable != null) {
+            int leftBottomRadius = 0;
+            int rightBottomRadius = 0;
+            if (Build.VERSION.SDK_INT >= 31) {
+                final WindowInsets insets = getRootWindowInsets();
+                if (insets != null) {
+                    final RoundedCorner bottomLeft = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT);
+                    final RoundedCorner bottomRight = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT);
+                    leftBottomRadius = bottomLeft == null ? 0 : bottomLeft.getRadius();
+                    rightBottomRadius = bottomRight == null ? 0 : bottomRight.getRadius();
+                }
+            }
+            underKeyboardBackgroundDrawable.setRadius(dp(INPUT_KEYBOARD_RADIUS), dp(INPUT_KEYBOARD_RADIUS), rightBottomRadius, leftBottomRadius, true);
+        }
+    }
+
+    private void checkViewsPositions() {
+        inputIslandBubbleContainer.setTranslationY(-maxBottomInset - dp(INPUT_BUBBLE_BOTTOM));
+        inAppKeyboardBubbleContainer.setTranslationY(inAppKeyboardBubbleContainer.getMeasuredHeight() - imeBottomInset);
+    }
+
+
+    private void checkInAppKeyboardChild() {
+        final int navbarHeight = windowInsetsProvider.getCurrentNavigationBarInset();
+        final float keyboardHeight = windowInsetsProvider.getAnimatedImeBottomInset();
+
+        for (int a = 0, N = inAppKeyboardBubbleContainer.getChildCount(); a < N; a++) {
+            final View child = inAppKeyboardBubbleContainer.getChildAt(a);
+            if (child instanceof InAppKeyboardInsetView) {
+                InAppKeyboardInsetView insetView = (InAppKeyboardInsetView) child;
+                insetView.applyNavigationBarHeight(navbarHeight);
+                insetView.applyInAppKeyboardAnimatedHeight(keyboardHeight);
+            }
+        }
+    }
+
+
+
+    /* */
+
+    private float inputBubbleOffsetLeft;
+    private float inputBubbleOffsetRight;
+
+    private float inputBubbleHeight;
+    private int inputBubbleHeightRound;
+    public void setInputBubbleHeight(float height) {
+        inputBubbleHeight = height;
+        inputBubbleHeightRound = Math.round(inputBubbleHeight);
+        checkBlurredHeight(false);
+    }
+
+    public void setInputBubbleOffsets(float left, float right) {
+        inputBubbleOffsetLeft = left;
+        inputBubbleOffsetRight = right;
+        invalidate();
+    }
+
+    public float getInputBubbleHeight() {
+        return inputBubbleHeight;
+    }
+
+    public float getInputBubbleTop() {
+        return getInputBubbleBottom() - getInputBubbleHeight();
+    }
+
+    public float getInputBubbleBottom() {
+        return getMeasuredHeight() - maxBottomInset - dp(INPUT_BUBBLE_BOTTOM);
+    }
+
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+        checkBlurredHeight(true);
+        checkDrawableBounds();
+        checkViewsPositions();
+        checkInAppKeyboardChild();
+    }
+
+    /* Render */
+
+    // Mogram: separate glass draws avoid clipping the text and the touch surface.
+    private org.telegram.ui.Components.ChatActivityEnterView composer;
+    private BlurredBackgroundDrawable attachment, send, header;
+    private boolean split;
+
+    public void setMogControls(org.telegram.ui.Components.ChatActivityEnterView editor,
+                                BlurredBackgroundDrawable left, BlurredBackgroundDrawable right,
+                                BlurredBackgroundDrawable reply) {
+        composer = editor;
+        attachment = left;
+        send = right;
+        header = reply;
+        attachment.setPadding(dp(7));
+        send.setPadding(dp(7));
+        attachment.setRadius(dp(INPUT_BUBBLE_RADIUS));
+        send.setRadius(dp(INPUT_BUBBLE_RADIUS));
+        header.setPadding(dp(7));
+        header.setRadius(dp(INPUT_BUBBLE_RADIUS));
+    }
+
+    private final Rect tmpRect = new Rect();
+    private final Rect attachmentBounds = new Rect();
+    private final Rect sendBounds = new Rect();
+    private final Rect headerBounds = new Rect();
+    private final RectF tmpRectF = new RectF();
+
+    private void mapComposerBounds(View child, Rect result) {
+        tmpRectF.set(0, 0, child.getWidth(), child.getHeight());
+        // The entire composer moves with the keyboard. Include its translation.
+        for (View view = child; view != this; ) {
+            View parent = (View) view.getParent();
+            view.getMatrix().mapRect(tmpRectF);
+            tmpRectF.offset(view.getLeft() - parent.getScrollX(), view.getTop() - parent.getScrollY());
+            view = parent;
+        }
+        tmpRectF.round(result);
+    }
+
+    @Override
+    protected void dispatchDraw(@NonNull Canvas canvas) {
+        underKeyboardBackgroundDrawable.setBounds(
+            0,
+            getMeasuredHeight() - (int) imeBottomInset,
+            getMeasuredWidth(),
+            Math.max(getMeasuredHeight(), getMeasuredHeight() - (int) imeBottomInset + dp(INPUT_KEYBOARD_RADIUS * 2))
+        );
+
+        final int blurTop = getMeasuredHeight() - currentBlurredHeight;
+
+        tmpRect.set(
+            Math.round(inputBubbleOffsetLeft),
+            0,
+            getMeasuredWidth() - Math.round(inputBubbleOffsetRight),
+            inputBubbleHeightRound
+        );
+        tmpRect.inset(0, -dp(7));
+        tmpRect.offset(0, blurTop + (int) bubbleInputTranlationY);
+
+        split = drawInputBackground && composer != null && composer.hasMogComposer()
+                && inputBubbleHeightRound >= dp(44) - 1 && tmpRect.width() >= dp(300)
+                && inputBubbleOffsetLeft == 0 && inputBubbleOffsetRight == 0;
+        headerBounds.setEmpty();
+        if (split) {
+            int buttonWidth = dp(org.telegram.ui.Components.ChatActivityEnterView.DEFAULT_HEIGHT);
+            int side = buttonWidth + 2 * dp(7);
+            // Mogram: follow actual button positions during resize, reply and IME transitions.
+            final View clipButton = composer.getAttachButton();
+            mapComposerBounds(clipButton, attachmentBounds);
+            // Mogram: the mic, camera and send glyphs animate inside a fixed action slot.
+            mapComposerBounds(composer.getMogComposerActionSlot(), sendBounds);
+            final int clipLeft = attachmentBounds.centerX() - side / 2;
+            final int clipTop = attachmentBounds.centerY() - side / 2;
+            final int actionRight = sendBounds.right + dp(7);
+            final int actionTop = sendBounds.centerY() - side / 2;
+            final View reply = composer.getMogComposerHeader();
+            if (reply != null) {
+                mapComposerBounds(reply, headerBounds);
+                final int divider = Math.min(headerBounds.bottom, tmpRect.bottom - side + dp(7));
+                if (divider - tmpRect.top >= dp(32)) {
+                    headerBounds.set(tmpRect.left, tmpRect.top, tmpRect.right, divider + dp(5));
+                    header.setBounds(headerBounds);
+                    header.setAlpha(blurredBackgroundDrawable.getAlpha());
+                    header.draw(canvas);
+                    tmpRect.top = divider - dp(5);
+                } else {
+                    headerBounds.setEmpty();
+                }
+            }
+            attachment.setBounds(clipLeft, clipTop, clipLeft + side, clipTop + side);
+            send.setBounds(actionRight - side, actionTop, actionRight, actionTop + side);
+            attachment.setAlpha(blurredBackgroundDrawable.getAlpha());
+            send.setAlpha(blurredBackgroundDrawable.getAlpha());
+            attachment.draw(canvas);
+            send.draw(canvas);
+            tmpRect.left = clipLeft + side - dp(2);
+            tmpRect.right = actionRight - side + dp(10);
+        }
+        blurredBackgroundDrawable.setBounds(tmpRect);
+        if (drawInputBackground)
+            blurredBackgroundDrawable.draw(canvas);
+
+        if (needDrawInAppKeyboard) {
+            underKeyboardBackgroundDrawable.draw(canvas);
+        }
+
+        super.dispatchDraw(canvas);
+    }
+
+    @Override
+    protected boolean drawChild(@NonNull Canvas canvas, View child, long drawingTime) {
+        final boolean needClip = child == inAppKeyboardBubbleContainer;
+        if (needClip) {
+            canvas.save();
+            canvas.clipPath(underKeyboardBackgroundDrawable.getPath());
+        }
+
+        final boolean result = super.drawChild(canvas, child, drawingTime);
+        if (needClip) {
+            canvas.restore();
+        }
+
+        return result;
+    }
+
+
+
+
+
+    private BlurredBackgroundWithFadeDrawable backgroundWithFadeDrawable;
+
+    public void setBackgroundWithFadeDrawable(BlurredBackgroundWithFadeDrawable backgroundWithFadeDrawable) {
+        this.backgroundWithFadeDrawable = backgroundWithFadeDrawable;
+    }
+
+    private float blurredBottomHeight;
+    public void setBlurredBottomHeight(float height) {
+        if (blurredBottomHeight != height) {
+            blurredBottomHeight = height;
+            checkDrawableBounds();
+        }
+    }
+
+    private float bubbleInputTranlationY;
+    public void setInputBubbleTranslationY(float translationY) {
+        this.bubbleInputTranlationY = translationY;
+        invalidate();
+    }
+
+    public void setInputBubbleAlpha(int alpha) {
+        if (blurredBackgroundDrawable != null) {
+            blurredBackgroundDrawable.setAlpha(alpha);
+        }
+
+    }
+
+    private void checkDrawableBounds() {
+        if (backgroundWithFadeDrawable == null) {
+            return;
+        }
+
+        final int oldBound = backgroundWithFadeDrawable.getBounds().top;
+        final int newBound = getMeasuredHeight() - Math.round(blurredBottomHeight);
+
+        if (oldBound != newBound) {
+            backgroundWithFadeDrawable.setBounds(0, newBound, getMeasuredWidth(), getMeasuredHeight());
+            fadeView.invalidate(0, Math.max(0, Math.min(oldBound, newBound)), getMeasuredWidth(), getMeasuredHeight());
+            invalidate(0, Math.max(0, Math.min(oldBound, newBound)), getMeasuredWidth(), getMeasuredHeight());
+        }
+    }
+
+
+    private boolean captured;
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        final int action = event.getAction();
+
+        if (action == MotionEvent.ACTION_DOWN) {
+            final int x = (int) event.getX();
+            final int y = (int) event.getY();
+
+            captured = blurredBackgroundDrawable != null && blurredBackgroundDrawable.getAlpha() == 255 && blurredBackgroundDrawable.getBounds().contains(x, y)
+                || split && attachment.getAlpha() == 255
+                    && (attachment.getBounds().contains(x, y) || send.getBounds().contains(x, y)
+                        || headerBounds.contains(x, y))
+                || underKeyboardBackgroundDrawable != null && underKeyboardBackgroundDrawable.getBounds().contains(x, y);
+
+        }
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            captured = false;
+        }
+
+        return captured;
+    }
+}
