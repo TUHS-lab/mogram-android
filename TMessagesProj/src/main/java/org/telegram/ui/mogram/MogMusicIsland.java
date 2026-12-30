@@ -28,7 +28,6 @@ import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
-import org.telegram.messenger.audioinfo.AudioInfo;
 import org.telegram.ui.Components.PlayPauseDrawable;
 
 import java.util.Locale;
@@ -62,7 +61,7 @@ final class MogMusicIsland {
         panel = new LinearLayout(c);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(16), dp(14), dp(16), dp(8));
-        GradientDrawable bg = MogUi.roundRect(0xff080809, 30);
+        GradientDrawable bg = MogUi.roundRect(0xff262628, 30);
         bg.setStroke(dp(1), 0x20ffffff);
         panel.setBackground(bg);
         window = new PopupWindow(panel, ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -190,7 +189,7 @@ final class MogMusicIsland {
             volume.setMax(audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
             volume.setProgress(audio.getStreamVolume(AudioManager.STREAM_MUSIC));
             volume.setContentDescription(MogUi.str(c, "MogMusicVolume"));
-            volume.setProgressTintList(ColorStateList.valueOf(0xffe6a079));
+            volume.setProgressTintList(ColorStateList.valueOf(0xffd0d0d0));
             volume.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                 @Override public void onProgressChanged(SeekBar bar, int value, boolean user) {
                     if (user) audio.setStreamVolume(AudioManager.STREAM_MUSIC, value, 0);
@@ -331,15 +330,12 @@ final class MogMusicIsland {
             cover.setImageResource(R.drawable.bot_music);
             seek.setContentDescription(current.getMusicTitle());
         }
-        AudioInfo info = media.getAudioInfo();
-        if (info != null && art == null) {
-            Bitmap bitmap = info.getSmallCover();
-            if (bitmap == null) bitmap = info.getCover();
-            if (bitmap != null && !bitmap.isRecycled()) {
-                art = bitmap;
-                cover.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                cover.setImageBitmap(bitmap);
-            }
+        // та же обложка, что у мини-эквалайзера (из файла или найденная)
+        Bitmap bitmap = anchor.artwork();
+        if (bitmap != null && bitmap != art && !bitmap.isRecycled()) {
+            art = bitmap;
+            cover.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            cover.setImageBitmap(bitmap);
         }
         boolean active = !media.isMessagePaused();
         if (playing == null || playing != active) {

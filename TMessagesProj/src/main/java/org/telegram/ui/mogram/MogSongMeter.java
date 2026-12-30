@@ -28,7 +28,10 @@ public final class MogSongMeter extends View {
     private boolean customSource;
     private Bitmap artwork;
     private Source source = MediaController.getInstance()::sampleSongSpectrum;
-    private int accent = 0xffe6a079;
+    private int accent = NEUTRAL;
+    private static final int NEUTRAL = 0xffd0d0d0;
+    private String coverKey;
+    private Bitmap foundCover;
 
     public MogSongMeter(Context context) {
         super(context);
@@ -47,14 +50,41 @@ public final class MogSongMeter extends View {
         artwork = cover;
         if (cover == null || cover.isRecycled()
                 || android.os.Build.VERSION.SDK_INT >= 26 && cover.getConfig() == Bitmap.Config.HARDWARE) {
-            setAccent(0xffe6a079);
+            setAccent(NEUTRAL);
             return;
         }
         int[] palette = colors == null ? MotionCoverController.extractColors(cover) : colors;
         setAccent(androidx.core.graphics.ColorUtils.blendARGB(palette[0], 0xffffffff, .44f));
     }
 
+    Bitmap artwork() {
+        return artwork;
+    }
+
+    // Обложки в самом файле нет: ищем её так же, как экран плеера.
+    private Bitmap coverOfPlaying() {
+        MediaController media = MediaController.getInstance();
+        AudioInfo info = media.getAudioInfo();
+        Bitmap local = info == null ? null : info.getSmallCover() != null ? info.getSmallCover() : info.getCover();
+        if (local != null) return local;
+        org.telegram.messenger.MessageObject song = media.getPlayingMessageObject();
+        if (song == null || !song.isMusic()) return null;
+        String key = song.getDialogId() + ":" + song.getId();
+        if (!key.equals(coverKey)) {
+            coverKey = key;
+            foundCover = null;
+            MotionCoverController.resolveCover("", song.getMusicTitle(), song.getMusicAuthor(), (bmp, top, bottom) -> {
+                if (!key.equals(coverKey)) return;
+                foundCover = bmp;
+                setArtwork(bmp, null);
+                if (island != null) island.refresh();
+            });
+        }
+        return foundCover;
+    }
+
     void setAccent(int color) {
+        if (org.telegram.messenger.mogram.MogramAppearance.grayTheme()) color = NEUTRAL;
         if (accent == color) return;
         accent = color;
         updateInk(getWidth());
@@ -82,9 +112,8 @@ public final class MogSongMeter extends View {
     }
 
     public void setPlaying(boolean active) {
-        if (active && !customSource) {
-            AudioInfo info = MediaController.getInstance().getAudioInfo();
-            setArtwork(info == null ? null : info.getSmallCover() != null ? info.getSmallCover() : info.getCover(), null);
+        if (!customSource) {
+            setArtwork(coverOfPlaying(), null);
         }
         if (active != running) {
             running = active;
