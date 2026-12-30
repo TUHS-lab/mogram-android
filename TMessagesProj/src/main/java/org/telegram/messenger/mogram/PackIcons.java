@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Caches mymoka and iOSTelegram custom emoji documents for settings rows and dialogs.
+ * Caches iOSTelegram custom emoji documents for settings rows and dialogs.
  */
 public final class PackIcons {
     private static final PackIcons INSTANCE = new PackIcons();
@@ -67,7 +67,7 @@ public final class PackIcons {
         if (account < 0) {
             account = UserConfig.selectedAccount;
         }
-        if (loadedAccount == account && (ownSet != null && iosSet != null)) {
+        if (loadedAccount == account && iosSet != null) {
             return;
         }
         final int requested = account;
@@ -78,20 +78,6 @@ public final class PackIcons {
         }
         loadedAccount = account;
         final MediaDataController mdc = MediaDataController.getInstance(account);
-
-        TLRPC.TL_inputStickerSetShortName ownReq = new TLRPC.TL_inputStickerSetShortName();
-        ownReq.short_name = "mymoka";
-        mdc.getStickerSet(ownReq, 0, false, set -> {
-            if (loadedAccount != requested || set == null || set.documents == null || set.documents.isEmpty()) {
-                return;
-            }
-            ownSet = set;
-            ownLogoDoc = set.documents.get(0);
-            if (set.documents.size() > 3) {
-                ownHeartDoc = set.documents.get(3);
-            }
-            notifyListeners();
-        });
 
         TLRPC.TL_inputStickerSetShortName iosReq = new TLRPC.TL_inputStickerSetShortName();
         iosReq.short_name = "iOSTelegram";

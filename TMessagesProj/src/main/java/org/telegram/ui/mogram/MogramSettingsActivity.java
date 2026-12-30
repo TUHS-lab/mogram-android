@@ -20,11 +20,9 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.messenger.mogram.MogramSettingsRegistry;
-import org.telegram.messenger.mogram.PackIcons;
 import org.telegram.ui.ActionBar.ActionBarMenu;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.Components.BackupImageView;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
@@ -55,23 +53,15 @@ public final class MogramSettingsActivity extends UniversalFragment {
         AndroidUtilities.runOnUIThread(updateResults, query.isEmpty() ? 0 : 110);
     }
 
-    private final Runnable packListener = () -> {
-        if (listView != null && listView.adapter != null) {
-            listView.adapter.update(false);
-        }
-    };
 
     @Override
     public boolean onFragmentCreate() {
-        PackIcons.getInstance().addListener(packListener);
-        PackIcons.getInstance().ensure(currentAccount);
         return super.onFragmentCreate();
     }
 
     @Override
     public void onFragmentDestroy() {
         AndroidUtilities.cancelRunOnUIThread(updateResults);
-        PackIcons.getInstance().removeListener(packListener);
         super.onFragmentDestroy();
     }
 
@@ -228,37 +218,32 @@ public final class MogramSettingsActivity extends UniversalFragment {
         row.setLayoutDirection(LocaleController.isRTL ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
 
         FrameLayout plate = new FrameLayout(ctx);
-        BackupImageView emojiView = new BackupImageView(ctx);
-        emojiView.setAspectFit(true);
-        ImageView fallback = new ImageView(ctx);
+        ImageView glyph = new ImageView(ctx);
         int icon;
         switch (iconKey) {
             case "important": icon = R.drawable.msg_info; break;
-            case "plugins": icon = R.drawable.msg_bot; break;
+            case "plugins": icon = R.drawable.settings_features; break;
             case "look": icon = R.drawable.msg_theme; break;
-            case "privacy": icon = R.drawable.menu_privacy; break;
+            case "privacy": icon = R.drawable.settings_privacy; break;
             case "security": icon = R.drawable.msg_secret; break;
             case "history": icon = R.drawable.msg_delete; break;
-            case "chats": icon = R.drawable.msg_message; break;
+            case "chats": icon = R.drawable.settings_chat; break;
             case "music": icon = R.drawable.bot_music; break;
             case "system": icon = R.drawable.msg_settings; break;
             case "tools": icon = R.drawable.msg_edit; break;
             case "commands": icon = R.drawable.menu_reply; break;
+            case "203": icon = R.drawable.settings_devices; break;
             default: icon = R.drawable.msg_link;
         }
-        fallback.setImageResource(icon);
-        fallback.setColorFilter(0xffffffff);
-        plate.addView(fallback, LayoutHelper.createFrame(20, 20, Gravity.CENTER));
-        plate.addView(emojiView, LayoutHelper.createFrame(28, 28, Gravity.CENTER));
-        if (PackIcons.getInstance().bindAlt(emojiView, altEmoji)) {
-            emojiView.setVisibility(View.VISIBLE);
-            fallback.setVisibility(View.GONE);
-        } else {
-            emojiView.setVisibility(View.GONE);
-            fallback.setVisibility(View.VISIBLE);
-            plate.setBackground(MogUi.roundRect(plateColor, 8));
-        }
-        row.addView(plate, LayoutHelper.createLinear(30, 30, 0, 0, 12, 0));
+        glyph.setImageResource(icon);
+        glyph.setColorFilter(0xffffffff);
+        glyph.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        plate.addView(glyph, LayoutHelper.createFrame(20, 20, Gravity.CENTER));
+        // тот же квадрат с градиентом, что и в основных настройках
+        org.telegram.ui.SettingsActivity.SettingCell.Background background = new org.telegram.ui.SettingsActivity.SettingCell.Background();
+        background.setColor(androidx.core.graphics.ColorUtils.blendARGB(plateColor, 0xffffffff, 0.14f), plateColor);
+        plate.setBackground(background);
+        row.addView(plate, LayoutHelper.createLinear(28, 28, 0, 0, 14, 0));
 
         TextView tv = new TextView(ctx);
         tv.setText(title);

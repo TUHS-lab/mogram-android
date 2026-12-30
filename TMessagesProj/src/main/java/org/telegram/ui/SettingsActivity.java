@@ -673,7 +673,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             return 0;
         });
 
-        items.add(SettingCell.Factory.of(1000, 0, 0, R.drawable.settings_privacy, getString(R.string.MogramSettingsTitle)));
+        items.add(SettingCell.Factory.of(1000, 0xff4a4a4a, 0xff2c2c2c, R.drawable.mogram_plane, getString(R.string.MogramSettingsTitle)));
         items.add(UItem.asShadow(null));
 
         final Set<String> suggestions = getMessagesController().pendingSuggestions;
@@ -1273,35 +1273,14 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
             iconBackground.setColor(iconColorTop, iconColorBottom);
             iconView.setImageResource(icon);
+            // Mogram: в картинке значка большие поля, поэтому она крупнее обычных
+            iconView.setScaleX(icon == R.drawable.mogram_plane ? 1.6f : 1f);
+            iconView.setScaleY(icon == R.drawable.mogram_plane ? 1.6f : 1f);
             titleView.setText(title);
             subtitleView.setVisibility((twoLines = !TextUtils.isEmpty(subtitle)) ? View.VISIBLE : View.GONE);
             subtitleView.setText(subtitle);
             setValue(value);
             updateColors();
-        }
-
-        private BackupImageView mogEmoji;
-
-        public void setMogEmoji(boolean on) {
-            if (!on) {
-                if (mogEmoji != null) {
-                    mogEmoji.setVisibility(View.GONE);
-                    iconView.setVisibility(View.VISIBLE);
-                }
-                return;
-            }
-            if (mogEmoji == null) {
-                mogEmoji = new BackupImageView(getContext());
-                iconLayout.addView(mogEmoji, LayoutHelper.createFrame(28, 28, Gravity.CENTER));
-            }
-            mogEmoji.setVisibility(View.VISIBLE);
-            iconView.setVisibility(View.GONE);
-            final TLRPC.InputStickerSet inputSet = new TLRPC.TL_inputStickerSetShortName();
-            inputSet.short_name = "mymoka";
-            MediaDataController.getInstance(UserConfig.selectedAccount).getStickerSet(inputSet, 0, false, set -> {
-                if (set == null || set.documents == null || set.documents.isEmpty()) return;
-                mogEmoji.setImage(ImageLocation.getForDocument(set.documents.get(0)), "64_64", (android.graphics.drawable.Drawable) null, set);
-            });
         }
 
         public void setValue(CharSequence value) {
@@ -1385,7 +1364,6 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                     item.subtext,
                     item.textValue
                 );
-                ((SettingCell) view).setMogEmoji(item.id == 1000);
             }
 
             public static UItem of(int id, int iconColorTop, int iconColorBottom, int icon, CharSequence title) {
