@@ -293,12 +293,6 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             }
         });
 
-        // Mogram: на первой странице наш самолётик вместо логотипа Telegram
-        ImageView mogramPlane = new ImageView(context);
-        mogramPlane.setImageResource(R.drawable.mogram_plane);
-        frameLayout2.addView(mogramPlane, LayoutHelper.createFrame(ICON_HEIGHT_DP, ICON_HEIGHT_DP, Gravity.CENTER));
-        textureView.setAlpha(0f);
-
         viewPager = new ViewPager(context);
         viewPager.setAdapter(new IntroAdapter());
         viewPager.setPageMargin(0);
@@ -308,9 +302,6 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             @Override
             public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
                 bottomPages.setPageOffset(position, positionOffset);
-                float plane = position == 0 ? 1f - positionOffset : 0f;
-                mogramPlane.setAlpha(plane);
-                textureView.setAlpha(1f - plane);
 
                 float width = viewPager.getMeasuredWidth();
                 if (width == 0) {
@@ -800,14 +791,18 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             loadTexture(R.drawable.intro_powerful_star, 18);
             loadTexture(R.drawable.intro_private_door, 19);
             loadTexture(R.drawable.intro_private_screw, 20);
-            loadTexture(R.drawable.intro_tg_plane, 21);
+            // Mogram: вместо круга и самолётика Telegram анимация получает наш значок
+            loadTexture(v -> Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888), 21);
             loadTexture(v -> {
-                Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                paint.setColor(ThemeColors.TELEGRAM_COLOR); // It's logo color, it should not be colored by the theme
                 int size = dp(ICON_HEIGHT_DP);
                 Bitmap bm = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+                Drawable icon = ApplicationLoader.applicationContext.getResources().getDrawable(R.drawable.mogram_plane);
+                icon.setBounds(0, 0, size, size);
                 Canvas c = new Canvas(bm);
-                c.drawCircle(size / 2f, size / 2f, size / 2f, paint);
+                Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                paint.setColor(0xff3a3a3a);
+                c.drawCircle(size / 2f, size / 2f, size / 2f, paint); // круг закрывает соседнюю картинку
+                icon.draw(c);
                 return bm;
             }, 22);
             loadTexture(telegramMaskProvider, 23);
