@@ -33,3 +33,7 @@ These modifications use the same license, GPLv3, with an additional term under G
 If these terms are not met, the license to use Mogram code terminates (GPLv3 section 8). The author will first send a written demand to cure the violation and otherwise reserves the right to enforce copyright, including in court.
 
 This is not a ban on forks: forks are allowed under the GPL as long as the terms above are met.
+
+## Движок плагинов
+
+Движок Python-плагинов, его библиотека (`Mogram/src/main/python`), код `com.exteragram.*` и сборки exteraHook/LSPlant в `thirdparty/maven` перенесены из exteraGram (https://github.com/exteraSquad/exteraGram, GPL-3). ShadowHook принадлежит ByteDance (MIT).
