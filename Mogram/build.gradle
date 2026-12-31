@@ -50,8 +50,8 @@ android {
         applicationId 'app.mogram.android'
         minSdk legacyRuntime ? 23 : 24
         targetSdk 36
-        versionCode Integer.parseInt(APP_VERSION_CODE) + 7
-        versionName APP_VERSION_NAME + '-mogram.8'
+        versionCode Integer.parseInt(APP_VERSION_CODE) + 8
+        versionName APP_VERSION_NAME + '-mogram.9'
         multiDexEnabled true
         ndk {
             abiFilters.addAll(apkAbis)
