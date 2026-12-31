@@ -171,4 +171,13 @@ public class ViewOutlineProviderImpl {
 
         return true;
     }
+
+    public static android.view.ViewOutlineProvider boundsWithRoundRect(float radius) {
+        return new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(android.view.View view, android.graphics.Outline outline) {
+                outline.setRoundRect(0, 0, view.getMeasuredWidth(), view.getMeasuredHeight(), radius);
+            }
+        };
+    }
 }

@@ -17918,7 +17918,14 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     // must be run from Utilities.stageQueue
-    public void processUpdates(final TLRPC.Updates updates, boolean fromQueue) {
+    public void processUpdates(TLRPC.Updates original, boolean fromQueue) {
+        final TLRPC.Updates hooked = com.exteragram.messenger.plugins.PluginsController.getInstance().executeUpdatesHook(original.getClass().getSimpleName(), currentAccount, original); // Mogram: plugins
+        if (hooked != null) {
+            processUpdatesInternal(hooked, fromQueue);
+        }
+    }
+
+    private void processUpdatesInternal(final TLRPC.Updates updates, boolean fromQueue) {
         if (updates instanceof TLRPC.TL_updates || updates instanceof TLRPC.TL_updatesCombined) {
             boolean hasMessageIdUpdates = false;
             for (int i = 0; i < updates.updates.size(); i++) {
@@ -18560,7 +18567,11 @@ public class MessagesController extends BaseController implements NotificationCe
 
         for (int c = 0, size3 = updates.size(); c < size3; c++) {
             TLRPC.Update baseUpdate = updates.get(c);
-            if (BuildVars.LOGS_ENABLED && baseUpdate != null) {
+            baseUpdate = com.exteragram.messenger.plugins.PluginsController.getInstance().executeUpdateHook(baseUpdate.getClass().getSimpleName(), currentAccount, baseUpdate); // Mogram: plugins
+            if (baseUpdate == null) {
+                continue;
+            }
+            if (BuildVars.LOGS_ENABLED) {
                 FileLog.d("process update " + baseUpdate.getClass().getSimpleName());
             }
             if (baseUpdate instanceof TL_update.TL_updateNewMessage || baseUpdate instanceof TL_update.TL_updateNewChannelMessage || baseUpdate instanceof TL_update.TL_updateNewScheduledMessage) {

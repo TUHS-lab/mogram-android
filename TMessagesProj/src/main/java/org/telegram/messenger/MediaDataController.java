@@ -1271,6 +1271,21 @@ public class MediaDataController extends BaseController {
         return item;
     }
 
+    public void setPlaceholderImageByIndex(BackupImageView imageView, String setName, int index, String filter) {
+        final TLRPC.TL_inputStickerSetShortName input = new TLRPC.TL_inputStickerSetShortName();
+        input.short_name = setName;
+        final String tag = "sticker_" + setName + "_" + index;
+        imageView.setTag(tag);
+        imageView.setImageDrawable(null);
+        getStickerSet(input, 0, false, set -> {
+            if (!tag.equals(imageView.getTag()) || set == null || set.documents == null
+                    || index < 0 || index >= set.documents.size()) {
+                return;
+            }
+            imageView.setImage(ImageLocation.getForDocument(set.documents.get(index)), filter, "tgs", null, set);
+        });
+    }
+
     public void setPlaceholderImage(BackupImageView imageView, String setName, String emoji, String filter) {
         final TLRPC.InputStickerSet inputStickerSet = new TLRPC.TL_inputStickerSetShortName();
         inputStickerSet.short_name = setName;

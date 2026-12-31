@@ -1213,6 +1213,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             return;
         }
         switchingAccount = true;
+        com.exteragram.messenger.plugins.PluginsController.getInstance().loadPluginSettings(); // Mogram: plugins
 
         ConnectionsManager.getInstance(currentAccount).setAppPaused(true, false);
         UserConfig.selectedAccount = account;
@@ -1523,6 +1524,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     @SuppressLint("Range")
     private boolean handleIntent(Intent intent, boolean isNew, boolean restore, boolean fromPassword, Browser.Progress progress, boolean rebuildFragments, boolean openedTelegram) {
+        if (com.exteragram.messenger.utils.IntentsController.INSTANCE.handleIntent(intent)) { // Mogram: plugins hook it
+            return true;
+        }
         if (GiftInfoBottomSheet.handleIntent(intent, progress)) {
             return true;
         }
@@ -6858,6 +6862,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     protected void onPause() {
         super.onPause();
+        com.exteragram.messenger.plugins.PluginsController.getInstance().executeOnAppEvent(com.exteragram.messenger.plugins.PluginsConstants.APP_PAUSE); // Mogram: plugins
         isResumed = false;
         pipActivityHandler.onPause();
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.stopAllHeavyOperations, 4096);
@@ -6923,6 +6928,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     protected void onStop() {
         super.onStop();
+        com.exteragram.messenger.plugins.PluginsController.getInstance().executeOnAppEvent(com.exteragram.messenger.plugins.PluginsConstants.APP_STOP); // Mogram: plugins
         GramWalletStorageAuth.onActivityStopped(this);
         isStarted = false;
         pipActivityHandler.onStop();
@@ -7097,6 +7103,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     protected void onResume() {
         super.onResume();
+        com.exteragram.messenger.plugins.PluginsController.getInstance().executeOnAppEvent(com.exteragram.messenger.plugins.PluginsConstants.APP_RESUME); // Mogram: plugins
         isResumed = true;
         pipActivityHandler.onResume();
         if (onResumeStaticCallback != null) {

@@ -147,6 +147,19 @@ public final class MogramSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(LocaleController.getString(R.string.MogramAttribution)));
     }
 
+    // Два вида плагинов: движок exteraGram и командные плагины Mogram в формате ПК.
+    private void showPluginKinds(Context context) {
+        showDialog(new org.telegram.ui.ActionBar.AlertDialog.Builder(context, resourceProvider)
+                .setTitle(LocaleController.getString(R.string.Plugins))
+                .setItems(new CharSequence[]{
+                        LocaleController.getString(R.string.MogPluginsKindEngine),
+                        LocaleController.getString(R.string.MogPluginsKindDesktop)
+                }, (dialog, which) -> presentFragment(which == 0
+                        ? new com.exteragram.messenger.plugins.ui.PluginsActivity()
+                        : new MogPluginsActivity()))
+                .create());
+    }
+
     private View shortcuts(Context context) {
         LinearLayout row = new LinearLayout(context);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -191,7 +204,7 @@ public final class MogramSettingsActivity extends UniversalFragment {
             !cat.availableOnAndroid ? MogUi.str(ctx, "MogComingSoon") : null,
             v -> {
                 if (MogramSettingsRegistry.CAT_PLUGINS.equals(cat.id)) {
-                    presentFragment(new MogPluginsActivity());
+                    showPluginKinds(ctx);
                 } else {
                     presentFragment(new MogramCategoryActivity(cat.id));
                 }

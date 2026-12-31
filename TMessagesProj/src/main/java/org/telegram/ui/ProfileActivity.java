@@ -12521,6 +12521,27 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         if (selfUser && !myProfile) {
             otherItem.addSubItem(logout, R.drawable.msg_leave, LocaleController.getString(R.string.LogOut));
         }
+        if (com.exteragram.messenger.plugins.PluginsController.isPluginEngineAvailable()) { // Mogram: plugins
+            final com.exteragram.messenger.plugins.utils.MenuContextBuilder data = com.exteragram.messenger.plugins.utils.MenuContextBuilder.from(this)
+                    .withChat(getMessagesController().getChat(chatId))
+                    .withUser(getMessagesController().getUser(userId))
+                    .withEncryptedChat(currentEncryptedChat)
+                    .withChatFull(chatInfo)
+                    .withUserFull(userInfo)
+                    .withBotInfo(botInfo);
+            final java.util.List<com.exteragram.messenger.plugins.hooks.MenuItemRecord> records = com.exteragram.messenger.plugins.PluginsController.getInstance().getMenuItemsForLocation(com.exteragram.messenger.plugins.PluginsConstants.MenuItemTypes.PROFILE_ACTION_MENU, data);
+            if (!records.isEmpty()) {
+                final com.exteragram.messenger.plugins.ui.components.PluginsMenuWrapper wrapper = new com.exteragram.messenger.plugins.ui.components.PluginsMenuWrapper(otherItem.getPopupLayout().getSwipeBack(), records, com.exteragram.messenger.plugins.PluginsConstants.MenuItemTypes.PROFILE_ACTION_MENU, data.build(), resourcesProvider) {
+                    @Override
+                    public void closeMenu() {
+                        otherItem.toggleSubMenu();
+                    }
+                };
+                otherItem.addColoredGap();
+                final ActionBarMenuSubItem item = otherItem.addSwipeBackItem(R.drawable.msg_plugins, null, LocaleController.getString(R.string.Plugins), wrapper.getSwipeBack());
+                item.setOnClickListener(view -> item.openSwipeBack());
+            }
+        }
         if (!isPulledDown) {
             otherItem.hideSubItem(gallery_menu_save);
             otherItem.hideSubItem(set_as_main);

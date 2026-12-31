@@ -32,6 +32,10 @@ public class UItem extends AdapterWithDiffUtils.Item {
     public View view;
     public int id;
     public boolean checked;
+    // настройки плагинов
+    public com.exteragram.messenger.plugins.models.SettingItem settingItem;
+    public boolean drawLine = true;
+    public boolean multiline;
     public boolean collapsed;
     public boolean enabled = true;
     public boolean reordering;
@@ -651,6 +655,33 @@ public class UItem extends AdapterWithDiffUtils.Item {
 
     public UItem setId(int id) {
         this.id = id;
+        return this;
+    }
+
+    public static UItem asCheck(int id, CharSequence text, int iconResId) {
+        UItem i = new UItem(UniversalAdapter.VIEW_TYPE_CHECK, false);
+        i.id = id;
+        i.text = text;
+        i.iconResId = iconResId;
+        return i;
+    }
+
+    // Mogram: у настроек плагинов нет общего поиска и ссылок на пункты.
+    public UItem setSearchable(Object screen) {
+        return this;
+    }
+
+    public UItem setLinkAlias(String key, Object screen) {
+        return this;
+    }
+
+    public UItem setValue(CharSequence value) {
+        textValue = value;
+        return this;
+    }
+
+    public UItem setMultiline(boolean multiline) {
+        this.multiline = multiline;
         return this;
     }
 

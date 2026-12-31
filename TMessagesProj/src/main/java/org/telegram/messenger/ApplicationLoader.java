@@ -274,6 +274,7 @@ public class ApplicationLoader extends Application {
         }
         BillingController.getInstance().startConnection();
         org.telegram.messenger.mogram.CacheAutoClean.scheduleIfNeeded(); // Mogram: cache auto-clean
+        com.exteragram.messenger.plugins.PluginsStartup.start(); // Mogram: plugins
     }
 
     public ApplicationLoader() {

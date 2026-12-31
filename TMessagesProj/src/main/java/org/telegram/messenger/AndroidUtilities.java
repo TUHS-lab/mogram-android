@@ -260,6 +260,10 @@ public class AndroidUtilities {
     public static ThreadLocal<byte[]> bufferLocal = new ThreadLocal<>();
 
     // Mogram: use the same text face for the chat list, messages and composer.
+    public static Typeface regular() {
+        return mogRegular();
+    }
+
     public static Typeface mogRegular() {
         if (ApplicationLoader.applicationContext != null && org.telegram.messenger.mogram.MogramSettings.getBool("look.system_font", false)) {
             return Typeface.DEFAULT;
@@ -4343,6 +4347,10 @@ public class AndroidUtilities {
     }
 
     public static boolean openForView(MessageObject message, Activity activity, Theme.ResourcesProvider resourcesProvider, boolean restrict) {
+        if (com.exteragram.messenger.plugins.PluginsController.isPlugin(message)) { // Mogram: plugins
+            com.exteragram.messenger.plugins.PluginsController.getInstance().showInstallDialog(org.telegram.ui.LaunchActivity.getSafeLastFragment(), message, null);
+            return true;
+        }
         File f = null;
         if (message.messageOwner.attachPath != null && message.messageOwner.attachPath.length() != 0) {
             f = new File(message.messageOwner.attachPath);

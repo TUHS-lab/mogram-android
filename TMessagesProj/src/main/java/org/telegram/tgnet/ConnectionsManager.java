@@ -396,8 +396,8 @@ public class ConnectionsManager extends BaseController {
         return requestToken;
     }
 
-    private void sendRequestInternal(TLObject object, RequestDelegate onComplete, RequestDelegateTimestamp onCompleteTimestamp, QuickAckDelegate onQuickAck, WriteToSocketDelegate onWriteToSocket, int flags, int datacenterId, int connectionType, boolean immediate, int requestToken) {
-        if (GhostRequests.suppress(object)) {
+    private void sendRequestInternal(TLObject original, RequestDelegate onComplete, RequestDelegateTimestamp onCompleteTimestamp, QuickAckDelegate onQuickAck, WriteToSocketDelegate onWriteToSocket, int flags, int datacenterId, int connectionType, boolean immediate, int requestToken) {
+        if (GhostRequests.suppress(original)) {
             Utilities.stageQueue.postRunnable(() -> {
                 TLRPC.TL_error error = new TLRPC.TL_error();
                 error.code = 400;
@@ -406,6 +406,17 @@ public class ConnectionsManager extends BaseController {
                     onComplete.run(null, error);
                 } else if (onCompleteTimestamp != null) {
                     onCompleteTimestamp.run(null, error, 0);
+                }
+            });
+            return;
+        }
+        final TLObject object = com.exteragram.messenger.plugins.PluginsController.getInstance().executePreRequestHook(original.getClass().getSimpleName(), currentAccount, original); // Mogram: plugins
+        if (object == null) {
+            Utilities.stageQueue.postRunnable(() -> {
+                if (onComplete != null) {
+                    onComplete.run(null, null);
+                } else if (onCompleteTimestamp != null) {
+                    onCompleteTimestamp.run(null, null, 0);
                 }
             });
             return;
@@ -472,8 +483,9 @@ public class ConnectionsManager extends BaseController {
                         FileLog.d("java received " + resp + (error != null ? " error = " + error : "") + " messageId = 0x" + Long.toHexString(requestMsgId));
                         FileLog.dumpResponseAndRequest(currentAccount, object, resp, error, requestMsgId, finalStartRequestTime, requestToken);
                     }
-                    final TLObject finalResponse = resp;
-                    final TLRPC.TL_error finalError = error;
+                    final com.exteragram.messenger.plugins.hooks.PluginsHooks.PostRequestResult hooked = com.exteragram.messenger.plugins.PluginsController.getInstance().executePostRequestHook(object.getClass().getSimpleName(), currentAccount, resp, error); // Mogram: plugins
+                    final TLObject finalResponse = hooked.getResponse();
+                    final TLRPC.TL_error finalError = hooked.getError();
                     Utilities.stageQueue.postRunnable(() -> {
                         if (onComplete != null) {
                             onComplete.run(finalResponse, finalError);

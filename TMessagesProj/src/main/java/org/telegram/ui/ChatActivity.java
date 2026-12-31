@@ -4632,6 +4632,7 @@ public class ChatActivity extends BaseFragment implements
             closeTopicItem = headerItem.lazilyAddSubItem(topic_close, R.drawable.msg_topic_close, LocaleController.getString(R.string.CloseTopic));
             closeTopicItem.setVisibility(currentChat != null && ChatObject.canManageTopic(currentAccount, currentChat, forumTopic) && forumTopic != null && !forumTopic.closed ? View.VISIBLE : View.GONE);
         }
+        mogAddChatPluginItems(); // Mogram: plugins
         menu.setVisibility(inMenuMode ? View.GONE : View.VISIBLE);
 
         updateTitle(false);
@@ -32605,6 +32606,34 @@ public class ChatActivity extends BaseFragment implements
                         }
                     }
                 }
+                if (selectedObject != null && com.exteragram.messenger.plugins.PluginsController.isPluginEngineAvailable()) { // Mogram: plugins
+                    final java.util.Map<String, Object> data = com.exteragram.messenger.plugins.utils.MenuContextBuilder.from(this)
+                            .withChat(currentChat)
+                            .withEncryptedChat(currentEncryptedChat)
+                            .withUser(currentUser)
+                            .withChatFull(chatInfo)
+                            .withUserFull(userInfo)
+                            .withDialogId(dialog_id)
+                            .withMessage(selectedObject)
+                            .withGroupedMessage(selectedObjectGroup)
+                            .build();
+                    final java.util.List<com.exteragram.messenger.plugins.hooks.MenuItemRecord> records = com.exteragram.messenger.plugins.PluginsController.getInstance().getMenuItemsForLocation(com.exteragram.messenger.plugins.PluginsConstants.MenuItemTypes.MESSAGE_CONTEXT_MENU, data);
+                    if (!records.isEmpty()) {
+                        final com.exteragram.messenger.plugins.ui.components.PluginsMenuWrapper wrapper = new com.exteragram.messenger.plugins.ui.components.PluginsMenuWrapper(popupLayout.getSwipeBack(), records, com.exteragram.messenger.plugins.PluginsConstants.MenuItemTypes.MESSAGE_CONTEXT_MENU, data, getResourceProvider()) {
+                            @Override
+                            public void closeMenu() {
+                                ChatActivity.this.closeMenu();
+                            }
+                        };
+                        final int pluginsIndex = popupLayout.addViewToSwipeBack(wrapper.getSwipeBack());
+                        final ActionBarMenuSubItem cell = new ActionBarMenuSubItem(getParentActivity(), false, true, themeDelegate);
+                        cell.setMinimumWidth(AndroidUtilities.dp(200));
+                        cell.setTextAndIcon(LocaleController.getString(R.string.Plugins), R.drawable.msg_plugins);
+                        cell.setRightIcon(R.drawable.msg_arrowright);
+                        cell.setOnClickListener(view -> popupLayout.getSwipeBack().openForeground(pluginsIndex));
+                        popupLayout.addView(cell);
+                    }
+                }
                 if (selectedObject != null && selectedObject.messageOwner != null && selectedObject.messageOwner.video_processing_pending) {
                     popupLayout.addView(new ActionBarPopupWindow.GapView(contentView.getContext(), themeDelegate), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 8));
                     FrameLayout layout = new FrameLayout(getParentActivity());
@@ -33269,6 +33298,32 @@ public class ChatActivity extends BaseFragment implements
         } else {
             greetingsViewContainer.resetPremiumLock();
         }
+    }
+
+    // Mogram: пункты, которые добавляют плагины в меню чата.
+    private void mogAddChatPluginItems() {
+        if (headerItem == null || !com.exteragram.messenger.plugins.PluginsController.isPluginEngineAvailable()) {
+            return;
+        }
+        final com.exteragram.messenger.plugins.utils.MenuContextBuilder data = com.exteragram.messenger.plugins.utils.MenuContextBuilder.from(this)
+                .withChat(currentChat)
+                .withEncryptedChat(currentEncryptedChat)
+                .withUser(currentUser)
+                .withChatFull(chatInfo)
+                .withUserFull(userInfo)
+                .withDialogId(dialog_id);
+        final java.util.List<com.exteragram.messenger.plugins.hooks.MenuItemRecord> records = com.exteragram.messenger.plugins.PluginsController.getInstance().getMenuItemsForLocation(com.exteragram.messenger.plugins.PluginsConstants.MenuItemTypes.CHAT_ACTION_MENU, data);
+        if (records.isEmpty()) {
+            return;
+        }
+        final com.exteragram.messenger.plugins.ui.components.PluginsMenuWrapper wrapper = new com.exteragram.messenger.plugins.ui.components.PluginsMenuWrapper(headerItem.getPopupLayout().getSwipeBack(), records, com.exteragram.messenger.plugins.PluginsConstants.MenuItemTypes.CHAT_ACTION_MENU, data.build(), themeDelegate) {
+            @Override
+            public void closeMenu() {
+                headerItem.toggleSubMenu();
+            }
+        };
+        final ActionBarMenuItem.Item item = headerItem.lazilyAddSwipeBackItem(R.drawable.msg_plugins, null, LocaleController.getString(R.string.Plugins), wrapper.getSwipeBack());
+        item.setOnClickListener(view -> item.openSwipeBack());
     }
 
     public void closeMenu() {
