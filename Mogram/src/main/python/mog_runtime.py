@@ -1,10 +1,19 @@
 import ast
 import asyncio
+import builtins
 import hashlib
 import inspect
 import json
 import re
-from base_plugin import BasePlugin
+from mogram_sdk import base_plugin as desktop_api
+from mogram_sdk.base_plugin import BasePlugin
+
+
+def desktop_import(name, *args, **kwargs):
+    # Plugins in the desktop format see the small command API, not the engine SDK.
+    if name == "base_plugin":
+        return desktop_api
+    return builtins.__import__(name, *args, **kwargs)
 
 
 # Only these verified versions of desktop send hooks can transform a supplied draft.
@@ -89,7 +98,7 @@ def dispatch(source, cmd, arg, locale, settings):
         return json.dumps(info)
     if cmd not in info["commands"]:
         raise ValueError("unknown command")
-    namespace = {"__name__": info["id"]}
+    namespace = {"__name__": info["id"], "__builtins__": {**vars(builtins), "__import__": desktop_import}}
     exec(compile(tree, "<mog plugin>", "exec"), namespace)
     for cls in namespace.values():
         if not isinstance(cls, type) or cls is BasePlugin or not issubclass(cls, BasePlugin):
