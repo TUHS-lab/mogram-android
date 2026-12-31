@@ -58,3 +58,19 @@
 # Use -keep to explicitly keep any other classes shrinking would remove
 #-dontoptimize
 #-dontobfuscate
+
+# Mogram: плагины обращаются к классам приложения по именам (Python и перехваты).
+-keep class com.exteragram.** { *; }
+-keep class !org.telegram.messenger.R,!org.telegram.messenger.R$*,org.telegram.** { *; }
+-keep class org.telegram.messenger.R
+-keep class org.telegram.messenger.R$* { public static <fields>; }
+-keep class de.robv.android.xposed.** { *; }
+-keep class org.mvel2.** { *; }
+-dontwarn org.mvel2.**
+-keep class okhttp3.** { *; }
+-keep class com.android.dx.** { *; }
+-keep class kotlin.** { *; }
+-keep class androidx.** { *; }
+-dontwarn androidx.**
+-dontwarn java.awt.**
+-dontwarn javax.script.**
