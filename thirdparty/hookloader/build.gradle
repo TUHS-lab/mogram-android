@@ -1,0 +1,27 @@
+// Mogram: libexterahook.so из статических библиотек движка перехватов (только arm64).
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'org.mogram.hookloader'
+    compileSdk 36
+    ndkVersion '29.0.14206865'
+
+    defaultConfig {
+        minSdk 24
+        ndk.abiFilters 'arm64-v8a'
+        externalNativeBuild.cmake.arguments '-DANDROID_STL=c++_shared'
+    }
+    buildFeatures.prefab true
+    externalNativeBuild.cmake {
+        path 'CMakeLists.txt'
+        version '3.22.1'
+    }
+    // libc++ и shadowhook кладут в APK их собственные AAR.
+    packaging.jniLibs.excludes += ['**/libc++_shared.so', '**/libshadowhook.so']
+}
+
+dependencies {
+    implementation 'com.exteragram.hook:hook-core:1.0.0'
+    implementation 'com.exteragram.hook.thirdparty:lsplant:6.4-extera.8'
+    implementation 'com.bytedance.android:shadowhook:2.0.1'
+}

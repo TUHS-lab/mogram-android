@@ -1,5 +1,7 @@
 include ':TMessagesProj'
 include ':Mogram'
+include ':hookloader'
+project(':hookloader').projectDir = file('thirdparty/hookloader')
 if (providers.gradleProperty('telegramUpstreamApps').orNull == 'true') {
     include ':TMessagesProj_App', ':TMessagesProj_AppHuawei', ':TMessagesProj_AppHockeyApp'
     include ':TMessagesProj_AppStandalone', ':TMessagesProj_AppTests'
@@ -9,6 +11,7 @@ project(':jlatexmath').projectDir = file('TMessagesProj/lib/jlatexmath/jlatexmat
 
 dependencyResolutionManagement {
     repositories {
+        maven { url = uri("thirdparty/maven") }
         google()
         mavenCentral()
     }

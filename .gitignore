@@ -21,3 +21,6 @@ mogram.properties
 Mogram/.cxx/
 
 mogram-signing.properties
+.kotlin/
+.cxx/
+thirdparty/hookloader/build/

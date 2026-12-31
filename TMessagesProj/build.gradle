@@ -2,6 +2,7 @@ import org.gradle.nativeplatform.platform.internal.DefaultNativePlatform
 
 apply plugin: 'com.android.library'
 apply plugin: 'org.telegram.build-plugin'
+apply plugin: 'org.jetbrains.kotlin.android'
 apply plugin: 'idea'
 
 idea {
@@ -28,6 +29,7 @@ idea {
 }
 
 repositories {
+    maven { url rootProject.file('thirdparty/maven') }
     mavenCentral()
     google()
 }
@@ -43,6 +45,16 @@ configurations.all {
 
 dependencies {
     implementation 'androidx.core:core:1.16.0'
+    // Движок плагинов exteraGram (Python и перехватчик приходят из приложения)
+    compileOnly 'com.chaquo.python.runtime:chaquopy_java:17.0.0'
+    compileOnly 'com.exteragram.hook:hook-core:1.0.0'
+    compileOnly 'com.exteragram.hook.thirdparty:lsplant:6.4-extera.8'
+    compileOnly 'org.lsposed.hiddenapibypass:hiddenapibypass:6.1'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
+    implementation 'com.linkedin.dexmaker:dexmaker:2.28.6'
+    implementation 'org.mvel:mvel2:2.5.4.Final'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'io.github.immat0x1:simplifiles:0.1.6'
     implementation 'androidx.palette:palette:1.0.0'
     implementation 'androidx.exifinterface:exifinterface:1.3.6'
     implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
@@ -128,10 +140,14 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
 
         coreLibraryDesugaringEnabled true
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
     }
 
     defaultConfig {
